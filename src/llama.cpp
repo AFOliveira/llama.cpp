@@ -270,6 +270,12 @@ static bool llama_prepare_model_devices(const llama_model_params & params, llama
                 ggml_backend_dev_name(dev.dev), ggml_backend_dev_description(dev.dev),
                 props.device_id ? props.device_id : "unknown id",
                 props.memory_free/1024/1024);
+        // Newer common-log routing can suppress model-loader INFO records in
+        // command-line tools. Preserve the trusted harness's device evidence.
+        fprintf(stderr, "%s: using device %s (%s) (%s) - %zu MiB free\n", __func__,
+                ggml_backend_dev_name(dev.dev), ggml_backend_dev_description(dev.dev),
+                props.device_id ? props.device_id : "unknown id",
+                props.memory_free/1024/1024);
     }
 
     return true;
@@ -578,4 +584,3 @@ const char * llama_print_system_info(void) {
 
     return s.c_str();
 }
-

@@ -24,6 +24,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cfloat>
+#include <cstdio>
 #include <cstdint>
 #include <cstring>
 #include <cmath>
@@ -1610,6 +1611,9 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
         const int max_offloadable_layers       = n_layer_all + 1;
 
         LLAMA_LOG_INFO("%s: offloaded %d/%d layers to GPU\n", __func__, std::min(n_gpu_layers, max_offloadable_layers), max_backend_supported_layers);
+        // See llama.cpp's device record above. Emit the actual offload counts
+        // even when the application's common logger filters loader INFO logs.
+        fprintf(stderr, "%s: offloaded %d/%d layers to GPU\n", __func__, std::min(n_gpu_layers, max_offloadable_layers), max_backend_supported_layers);
     }
 
     // print memory requirements per buffer type

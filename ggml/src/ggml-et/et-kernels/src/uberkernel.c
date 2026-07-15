@@ -473,7 +473,6 @@ int entry_point(struct ggml_et_uberkernel_params * params, void * env) {
             case GGML_ET_UBERKERNEL_KERNEL_MUL_MAT_Q8_0:
                 {
                     struct ggml_et_mm_q8_params * p = (struct ggml_et_mm_q8_params *) inst_params;
-                    // evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
                     rc                              = mul_mat_Q8_0_entry(p, env);
                     break;
                 }

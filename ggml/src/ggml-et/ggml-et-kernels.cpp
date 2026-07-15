@@ -408,7 +408,12 @@ static bool ggml_et_launch_uberkernel(ggml_backend_et_device_context * dev_ctx,
 
     ggml_backend_et_uberkernel_context * uk_ctx        = &dev_ctx->uberkernel;
     const uint16_t                       uberkernel_id = ggml_et_uberkernel_kernel_id_from_name(kernel_name.c_str());
-    if (uberkernel_id == GGML_ET_UBERKERNEL_KERNEL_INVALID) {
+    const bool graph_kernel = kernel_name == "mul_mat_Q8_0" || kernel_name == "el_map_f32" ||
+                              kernel_name == "glu_f32" || kernel_name == "mul_mat_f32" ||
+                              kernel_name == "mul_mat_f32_matrix_engine" || kernel_name == "rms_norm_f32" ||
+                              kernel_name == "rms_norm_mul_f32" ||
+                              kernel_name == "rope_f32" || kernel_name == "softmax_f32";
+    if (uberkernel_id == GGML_ET_UBERKERNEL_KERNEL_INVALID || !graph_kernel) {
         if (!ggml_et_launch_uberkernel_segment(dev_ctx, uk_ctx)) {
             return false;
         }

@@ -424,7 +424,7 @@ int llama_server(common_params & params, int argc, char ** argv) {
         routes.update_meta(ctx_server);
         ctx_http.is_ready.store(true);
 
-        SRV_INF("%s", "model loaded\n");
+        SRV_INF("%s", "main: model loaded\n");
 
         shutdown_handler = [&](int) {
             // this will unblock start_loop()
