@@ -86,10 +86,12 @@ int entry_point(struct ggml_et_mm_q8_params * params, void * env) {
     const int     use_ksplit_group      = !use_ksplit && (K_blocks >= KSPLIT_MIN_K_BLOCKS) && (rows_per_minion > 4) &&
                                           (rows_per_minion <= KSPLIT_MAX_ROWS);
 
+#ifdef ET_UBERKERNEL
     evict_region_past_l2(params->src1.data, tensor_bytes(&params->src1));
     if (params->bias.data) {
         evict_region_past_l2(params->bias.data, tensor_bytes(&params->bias));
     }
+#endif
 
     if (use_ksplit) {
         /* Each hart processes half the K dimension */
