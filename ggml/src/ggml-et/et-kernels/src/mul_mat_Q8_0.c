@@ -14,7 +14,7 @@
 #define STRIDE_M                   2048 /* 32 shires x 32 minions x 2 harts */
 #define STRIDE_M_KSPLIT            1024 /* 32 shires x 32 minions (both harts share rows) */
 #define KSPLIT_MIN_K_BLOCKS        256  /* K >= 8192 elements */
-#define KSPLIT_SMALL_ROWS_K_BLOCKS 64   /* K >= 2048 elements for very small M */
+#define KSPLIT_SMALL_ROWS_K_BLOCKS 16   /* K >= 512 elements for very small M */
 #define KSPLIT_MAX_ROWS            8    /* max rows per minion for K-split */
 #define TILE_KB                    256  /* K-tile size in Q8_0 blocks (8192 elems, 32KB B data) */
 #define KSPLIT_GROUP_ROWS          4
@@ -86,10 +86,12 @@ int entry_point(struct ggml_et_mm_q8_params * params, void * env) {
     const int     use_ksplit_group      = !use_ksplit && (K_blocks >= KSPLIT_MIN_K_BLOCKS) && (rows_per_minion > 4) &&
                                           (rows_per_minion <= KSPLIT_MAX_ROWS);
 
+#ifdef ET_UBERKERNEL
     evict_region_past_l2(params->src1.data, tensor_bytes(&params->src1));
     if (params->bias.data) {
         evict_region_past_l2(params->bias.data, tensor_bytes(&params->bias));
     }
+#endif
 
     if (use_ksplit) {
         /* Each hart processes half the K dimension */
