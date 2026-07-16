@@ -151,12 +151,12 @@ int entry_point(struct ggml_et_rms_norm_mul_params * params, void * env) {
                                                                                             wgt_ptr[i0])
                             : "f12", "f14", "f15");
                     }
-                    // #ifdef ET_UBERKERNEL
-                    //                 FENCE;
-                    //                 evict_region_past_l2(dst_ptr, (size_t)ne0 * sizeof(float));
-                    //                 WAIT_CACHEOPS;
-                    //                 FENCE;
-                    // #endif
+#ifdef ET_UBERKERNEL
+                    FENCE;
+                    evict_region_past_l2(dst_ptr, (size_t) ne0 * sizeof(float));
+                    WAIT_CACHEOPS;
+                    FENCE;
+#endif
                     __asm__ volatile("mova.m.x %0" ::"r"(saved_mask));
                 }
             }
@@ -275,12 +275,12 @@ int entry_point(struct ggml_et_rms_norm_mul_params * params, void * env) {
                     : [x_vec] "m"(*(const float (*)[8]) & src_ptr[i0]), [w_vec] "m"(*(const float (*)[8]) & wgt_ptr[i0])
                     : "f12", "f14", "f15");
             }
-            // #ifdef ET_UBERKERNEL
-            //             FENCE;
-            //             evict_region_past_l2(dst_ptr + my_start, (size_t)(my_end - my_start) * sizeof(float));
-            //             WAIT_CACHEOPS;
-            //             FENCE;
-            // #endif
+#ifdef ET_UBERKERNEL
+            FENCE;
+            evict_region_past_l2(dst_ptr + my_start, (size_t) (my_end - my_start) * sizeof(float));
+            WAIT_CACHEOPS;
+            FENCE;
+#endif
         }
 
         __asm__ volatile("mova.m.x %0" ::"r"(saved_mask));
