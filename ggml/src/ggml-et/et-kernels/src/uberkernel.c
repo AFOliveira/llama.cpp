@@ -75,8 +75,6 @@ extern int ssm_conv_f32_entry(struct ggml_et_ssm_conv_params *, void *);
 extern int ssm_scan_f32_entry(struct ggml_et_ssm_scan_params *, void *);
 extern int sum_rows_f32_entry(struct ggml_et_sum_rows_params *, void *);
 extern int tri_f32_entry(struct ggml_et_tri_params *, void *);
-extern int mul_mat_f16_entry(struct ggml_et_binary_params *, void *);
-extern int mul_mat_f16_matrix_engine_entry(struct ggml_et_binary_params *, void *);
 extern int mul_mat_f32_entry(struct ggml_et_binary_params *, void *);
 extern int mul_mat_f32_matrix_engine_entry(struct ggml_et_binary_params *, void *);
 extern int mul_mat_Q8_0_entry(struct ggml_et_mm_q8_params *, void *);
@@ -446,18 +444,6 @@ int entry_point(struct ggml_et_uberkernel_params * params, void * env) {
 
             // MUL_MAT: evict src1 (activations); src0=weights is
             //  read-only so never stale from a prior uberkernel op
-            case GGML_ET_UBERKERNEL_KERNEL_MUL_MAT_F16:
-                {
-                    struct ggml_et_binary_params * p = (struct ggml_et_binary_params *) inst_params;
-                    rc                               = mul_mat_f16_entry(p, env);
-                    break;
-                }
-            case GGML_ET_UBERKERNEL_KERNEL_MUL_MAT_F16_MATRIX_ENGINE:
-                {
-                    struct ggml_et_binary_params * p = (struct ggml_et_binary_params *) inst_params;
-                    rc                               = mul_mat_f16_matrix_engine_entry(p, env);
-                    break;
-                }
             case GGML_ET_UBERKERNEL_KERNEL_MUL_MAT_F32:
                 {
                     struct ggml_et_binary_params * p = (struct ggml_et_binary_params *) inst_params;

@@ -97,8 +97,8 @@ set(UBERKERNEL_SUPPORTED_KERNELS
     group_norm_f32
     im2col
     l2_norm_f32
-    mul_mat_f16
-    mul_mat_f16_matrix_engine
+    # FP16 matmuls read the mutable KV cache. Keep them as standalone
+    # launches until the batched path can guarantee cross-launch coherence.
     mul_mat_f32
     mul_mat_f32_matrix_engine
     mul_mat_id_f32
