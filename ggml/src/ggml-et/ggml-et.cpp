@@ -1748,17 +1748,19 @@ ggml_backend_reg_t ggml_backend_et_reg(void) {
             ggml_backend_et_device_context * dev_ctx = new ggml_backend_et_device_context;
             dev_ctx->devidx                          = i;
             dev_ctx->rtid                            = rtid;
-            dev_ctx->name                            = GGML_ET_NAME + std::to_string(i);
+            // Preserve the historical single-device name used by existing ET
+            // runners while keeping numbered names available for extra devices.
+            dev_ctx->name = i == 0 ? GGML_ET_NAME : GGML_ET_NAME + std::to_string(i);
             dev_ctx->desc                            = "ET device " + std::to_string(i);
             dev_ctx->total_mem                       = static_cast<size_t>(prop.memorySize_);
             {
                 const char * env            = getenv("GGML_ET_UBERKERNEL");
-                dev_ctx->uberkernel_enabled = env && env[0] != '\0' && strcmp(env, "0") != 0;
+                dev_ctx->uberkernel_enabled = !env || env[0] == '\0' || strcmp(env, "0") != 0;
             }
             // Add buffer type for device to device context.
             ggml_backend_et_buffer_type_context * bufty_ctx = new ggml_backend_et_buffer_type_context;
             bufty_ctx->devidx                               = i;
-            bufty_ctx->name                                 = GGML_ET_NAME + std::to_string(i);
+            bufty_ctx->name                                 = dev_ctx->name;
             dev_ctx->buftype = new ggml_backend_buffer_type{ /* .iface   = */ ggml_backend_et_buffer_type_i,
                                                              /* .device  = */ dev,
                                                              /* .context = */ bufty_ctx };

@@ -248,6 +248,10 @@ int entry_point(struct ggml_et_uberkernel_params * params, void * env) {
             case GGML_ET_UBERKERNEL_KERNEL_EL_MAP_F32:
                 {
                     struct ggml_et_binary_params * p = (struct ggml_et_binary_params *) inst_params;
+                    evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
+                    evict_region_past_l2(p->src1.data, tensor_bytes(&p->src1));
+                    WAIT_CACHEOPS;
+                    FENCE;
                     rc                               = el_map_f32_entry(p, env);
                     break;
                 }
@@ -277,18 +281,31 @@ int entry_point(struct ggml_et_uberkernel_params * params, void * env) {
             // }
             case GGML_ET_UBERKERNEL_KERNEL_GLU_F32:
                 {
+                    struct uber_glu_params * p = (struct uber_glu_params *) inst_params;
+                    evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
+                    if (p->src1.data) {
+                        evict_region_past_l2(p->src1.data, tensor_bytes(&p->src1));
+                    }
+                    WAIT_CACHEOPS;
+                    FENCE;
                     rc = glu_f32_entry((struct ggml_et_glu_params *) inst_params, env);
                     break;
                 }
             case GGML_ET_UBERKERNEL_KERNEL_ROPE_F32:
                 {
+                    struct uber_rope_params * p = (struct uber_rope_params *) inst_params;
+                    evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
+                    WAIT_CACHEOPS;
+                    FENCE;
                     rc = rope_f32_entry((struct ggml_et_rope_params *) inst_params, env);
                     break;
                 }
             case GGML_ET_UBERKERNEL_KERNEL_RMS_NORM_F32:
                 {
-                    // struct ggml_et_rms_norm_params *p = (struct ggml_et_rms_norm_params *) inst_params;
-                    // evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
+                    struct uber_rms_norm_params * p = (struct uber_rms_norm_params *) inst_params;
+                    evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
+                    WAIT_CACHEOPS;
+                    FENCE;
                     rc = rms_norm_f32_entry((struct ggml_et_rms_norm_params *) inst_params, env);
                     break;
                 }
@@ -297,16 +314,33 @@ int entry_point(struct ggml_et_uberkernel_params * params, void * env) {
                     struct uber_rms_norm_mul_params * p = (struct uber_rms_norm_mul_params *) inst_params;
                     evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
                     evict_region_past_l2(p->src1.data, tensor_bytes(&p->src1));
+                    WAIT_CACHEOPS;
+                    FENCE;
                     rc = rms_norm_mul_f32_entry((struct ggml_et_rms_norm_mul_params *) inst_params, env);
                     break;
                 }
             case GGML_ET_UBERKERNEL_KERNEL_SOFTMAX_F32:
                 {
+                    struct uber_softmax_params * p = (struct uber_softmax_params *) inst_params;
+                    evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
+                    if (p->src1.data) {
+                        evict_region_past_l2(p->src1.data, tensor_bytes(&p->src1));
+                    }
+                    if (p->src2.data) {
+                        evict_region_past_l2(p->src2.data, tensor_bytes(&p->src2));
+                    }
+                    WAIT_CACHEOPS;
+                    FENCE;
                     rc = softmax_f32_entry((struct ggml_et_softmax_params *) inst_params, env);
                     break;
                 }
             case GGML_ET_UBERKERNEL_KERNEL_SET_ROWS_F32:
                 {
+                    struct uber_set_rows_params * p = (struct uber_set_rows_params *) inst_params;
+                    evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
+                    evict_region_past_l2(p->src1.data, tensor_bytes(&p->src1));
+                    WAIT_CACHEOPS;
+                    FENCE;
                     rc = set_rows_f32_entry((struct ggml_et_set_rows_params *) inst_params, env);
                     break;
                 }
@@ -446,34 +480,35 @@ int entry_point(struct ggml_et_uberkernel_params * params, void * env) {
 
             // MUL_MAT: evict src1 (activations); src0=weights is
             //  read-only so never stale from a prior uberkernel op
-            case GGML_ET_UBERKERNEL_KERNEL_MUL_MAT_F16:
-                {
-                    struct ggml_et_binary_params * p = (struct ggml_et_binary_params *) inst_params;
-                    rc                               = mul_mat_f16_entry(p, env);
-                    break;
-                }
-            case GGML_ET_UBERKERNEL_KERNEL_MUL_MAT_F16_MATRIX_ENGINE:
-                {
-                    struct ggml_et_binary_params * p = (struct ggml_et_binary_params *) inst_params;
-                    rc                               = mul_mat_f16_matrix_engine_entry(p, env);
-                    break;
-                }
             case GGML_ET_UBERKERNEL_KERNEL_MUL_MAT_F32:
                 {
                     struct ggml_et_binary_params * p = (struct ggml_et_binary_params *) inst_params;
+                    evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
+                    evict_region_past_l2(p->src1.data, tensor_bytes(&p->src1));
+                    WAIT_CACHEOPS;
+                    FENCE;
                     rc                               = mul_mat_f32_entry(p, env);
                     break;
                 }
             case GGML_ET_UBERKERNEL_KERNEL_MUL_MAT_F32_MATRIX_ENGINE:
                 {
                     struct ggml_et_binary_params * p = (struct ggml_et_binary_params *) inst_params;
+                    evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
+                    evict_region_past_l2(p->src1.data, tensor_bytes(&p->src1));
+                    WAIT_CACHEOPS;
+                    FENCE;
                     rc                               = mul_mat_f32_matrix_engine_entry(p, env);
                     break;
                 }
             case GGML_ET_UBERKERNEL_KERNEL_MUL_MAT_Q8_0:
                 {
                     struct ggml_et_mm_q8_params * p = (struct ggml_et_mm_q8_params *) inst_params;
-                    // evict_region_past_l2(p->src0.data, tensor_bytes(&p->src0));
+                    evict_region_past_l2(p->src1.data, tensor_bytes(&p->src1));
+                    if (p->bias.data) {
+                        evict_region_past_l2(p->bias.data, tensor_bytes(&p->bias));
+                    }
+                    WAIT_CACHEOPS;
+                    FENCE;
                     rc                              = mul_mat_Q8_0_entry(p, env);
                     break;
                 }
